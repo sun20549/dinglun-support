@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>付款結果｜萃見 照會大師</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="images/logo-64.png">
+<link rel="stylesheet" href="pay.css?v=20261130a">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="images/logo-64.png" alt=""><a href="/">← 萃見 照會大師</a></div>
+
+  <div class="card">
+    <div class="band"></div>
+    <div class="in">
+      <h1>付款結果</h1>
+      <p class="sub" id="orderNo">訂單編號：—</p>
+    </div>
+  </div>
+
+  <div class="card hide" id="secLogin">
+    <div class="in">
+      <h2>請登入查看訂單</h2>
+      <p class="mut">請用付款時的照會大師帳號登入。</p>
+      <form id="loginForm" autocomplete="on">
+        <label class="fld"><span>帳號 Email</span><input type="email" id="loginEmail" autocomplete="username" required></label>
+        <label class="fld"><span>密碼</span><input type="password" id="loginPw" autocomplete="current-password" required></label>
+        <button class="btn" type="submit">登入</button>
+        <div class="msg" id="loginMsg" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card hide" id="secResult">
+    <div class="in" aria-live="polite">
+      <div class="status" id="stTitle">確認付款狀態中…</div>
+      <div id="stBody"></div>
+      <dl class="acct" style="margin-top:14px">
+        <dt>方案</dt><dd id="rItem">—</dd>
+        <dt>金額</dt><dd id="rAmt">—</dd>
+        <dt>授權到期日</dt><dd id="rExp">—</dd>
+        <dt>可用電腦數</dt><dd id="rDev">—</dd>
+        <dt>電子發票</dt><dd id="rInv">—</dd>
+      </dl>
+      <p style="margin-top:16px"><a class="btn ghost" href="/checkout.html">回結帳頁</a></p>
+    </div>
+  </div>
+
+  <div class="note hide" id="loadErr"></div>
+  <div class="foot">有任何問題請聯絡客服 (04)2321-9123 · <a href="mailto:service@hone.com.tw">service@hone.com.tw</a>（請附訂單編號）<br>
+    <a href="/terms.html">服務條款</a> · <a href="/refund.html">退款政策</a> · <a href="/privacy.html">隱私權說明</a></div>
+</div>
+
+<script src="pay.js?v=20261130a"></script>
+<script>
+(function () {
+  'use strict';
+  var Z = window.ZhPay; if (!Z) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var id = new URLSearchParams(location.search).get('order') || '';
+  var tries = 0, timer = null;
+  if (!/^ZH\d{12}[A-Z0-9]{6}$/.test(id)) {
+    $('loadErr').textContent = '網址缺少訂單編號。若已付款，請到結帳頁登入查看帳號到期日，或聯絡客服。';
+    $('loadErr').classList.remove('hide');
+    return;
+  }
+  $('orderNo').textContent = '訂單編號：' + id;
+
+  function box(cls, html) { var d = document.createElement('div'); d.className = 'note ' + cls; d.textContent = html; return d; }
+  var INV = { none: '開立中', pending: '開立中', issued: '已開立', failed: '開立延遲（我們會補開並寄到您的 Email）', not_issued: '未開立', void: '已作廢', needs_allowance: '已折讓' };
+
+  function render(d) {
+    var o = d.order, body = $('stBody');
+    body.textContent = '';
+    $('rItem').textContent = o.itemName;
+    $('rAmt').textContent = Z.money(o.amount);
+    $('rExp').textContent = d.profile ? Z.fmtDate(d.profile.expiresAt) : '—';
+    $('rDev').textContent = d.profile ? (d.profile.deviceLimit || 1) + ' 台' : '—';
+    $('rInv').textContent = (INV[o.invoice.status] || '—') + (o.invoice.no ? '　' + o.invoice.no : '');
+    if (o.status === 'paid') {
+      $('stTitle').textContent = '付款成功，授權已延長';
+      body.appendChild(box('okbox', '授權已延長至 ' + Z.fmtDate(o.expiresAfter || (d.profile && d.profile.expiresAt)) + '。重新開啟照會大師即可使用，不用重新安裝。'));
+      return true;
+    }
+    if (o.status === 'atm_issued' && o.atm) {
+      $('stTitle').textContent = '已取得 ATM 轉帳帳號';
+      body.appendChild(box('', '請在 ' + (o.atm.expire || '期限') + ' 前轉帳 ' + Z.money(o.amount) + ' 到：銀行代碼 ' + o.atm.bank + '，帳號 ' + o.atm.account + '。綠界確認入帳後自動開通（通常幾分鐘內），可回到這頁查看。'));
+      return true;
+    }
+    if (o.status === 'failed') {
+      $('stTitle').textContent = '付款未完成';
+      body.appendChild(box('warn', '這筆訂單沒有付款成功，也沒有扣款。可以回結帳頁重新購買。'));
+      return true;
+    }
+    if (o.status === 'refunded') { $('stTitle').textContent = '這筆訂單已退款'; return true; }
+    $('stTitle').textContent = '確認付款狀態中…';
+    body.appendChild(box('', tries > 40 ? '尚未收到綠界的付款結果。若您已完成付款，請稍後重新整理本頁；若沒有付款，可回結帳頁重新購買。' : '正在向綠界確認付款結果，請稍候（通常幾秒鐘）。'));
+    return false;
+  }
+
+  async function poll() {
+    tries++;
+    try {
+      var d = await Z.call('GET', '/v1/order/' + id);
+      $('secLogin').classList.add('hide'); $('secResult').classList.remove('hide');
+      var done = render(d);
+      if (!done && tries <= 40) timer = setTimeout(poll, tries < 10 ? 3000 : 6000);
+    } catch (e) {
+      if (e.status === 401) { $('secResult').classList.add('hide'); $('secLogin').classList.remove('hide'); return; }
+      $('loadErr').textContent = e.message; $('loadErr').classList.remove('hide');
+    }
+  }
+  Z.bindLogin(function () { tries = 0; return poll(); });
+  if (Z.token()) poll(); else $('secLogin').classList.remove('hide');
+})();
+</script>
+</body>
+</html>

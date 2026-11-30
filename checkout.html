@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上購買｜萃見 照會大師</title>
+<meta name="description" content="照會大師線上購買：登入帳號、選擇方案，透過綠界以信用卡或 ATM 付款，付款成功自動延長授權。">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="images/logo-64.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="pay.css?v=20261130a">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="images/logo-64.png" alt=""><a href="/">← 萃見 照會大師</a><span class="sp"></span><a href="/plan.html">方案說明</a></div>
+
+  <div class="card">
+    <div class="band"></div>
+    <div class="in">
+      <h1>線上購買照會大師</h1>
+      <p class="sub">登入您的帳號、選擇方案，由綠界安全付款；付款成功後授權自動延長，不用等人工開通。</p>
+    </div>
+  </div>
+
+  <!-- 1. 登入 -->
+  <div class="card" id="secLogin">
+    <div class="in">
+      <h2><span class="no">1</span>登入帳號</h2>
+      <p class="mut">請用顧問為您開通的照會大師帳號登入（與軟體登入的帳號密碼相同）。還沒有帳號？請先<a href="https://line.me/ti/p/~leemingstar" target="_blank" rel="noopener">聯絡顧問</a>開通一週免費試用。</p>
+      <form id="loginForm" autocomplete="on">
+        <label class="fld"><span>帳號 Email</span><input type="email" id="loginEmail" autocomplete="username" required></label>
+        <label class="fld"><span>密碼</span><input type="password" id="loginPw" autocomplete="current-password" required></label>
+        <button class="btn" type="submit">登入</button>
+        <div class="msg" id="loginMsg" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="secBuy" class="hide">
+    <div class="card">
+      <div class="in">
+        <h2><span class="no">1</span>購買的帳號</h2>
+        <dl class="acct">
+          <dt>帳號</dt><dd id="aEmail">—</dd>
+          <dt>單位</dt><dd id="aUnit">—</dd>
+          <dt>目前到期日</dt><dd id="aExp">—</dd>
+          <dt>可用電腦數</dt><dd id="aDev">—</dd>
+        </dl>
+        <p style="margin-top:10px"><button class="btn ghost" type="button" id="btnLogout">換一個帳號</button></p>
+        <div class="note warn hide" id="aDisabled">這個帳號目前停用中，無法線上購買，請聯絡顧問。</div>
+      </div>
+    </div>
+
+    <form id="buyForm" novalidate>
+      <div class="card">
+        <div class="in">
+          <h2><span class="no">2</span>選擇方案</h2>
+          <p class="mut" style="margin-bottom:8px">電腦數</p>
+          <div class="opts c3" id="devOpts">
+            <label class="opt"><input type="radio" name="dev" value="std" checked><b>標準獨立版</b><small>主帳號 1 台</small></label>
+            <label class="opt"><input type="radio" name="dev" value="a1"><b>1 助理協作組</b><small>共 2 台（主機＋1 助理）</small></label>
+            <label class="opt"><input type="radio" name="dev" value="a2"><b>2 助理高效組</b><small>共 3 台（主機＋2 助理）</small></label>
+          </div>
+          <p class="mut" style="margin:14px 0 8px">期間</p>
+          <div class="opts c2" id="cycOpts">
+            <label class="opt"><input type="radio" name="cyc" value="y" checked><b>年繳 12 個月</b><span class="pr" id="prY">—</span><small>相當於免費多用 2 個月</small></label>
+            <label class="opt"><input type="radio" name="cyc" value="m"><b>月繳 1 個月</b><span class="pr" id="prM">—</span><small>一次付清，不自動續扣</small></label>
+          </div>
+          <label class="chk hide" id="testWrap"><input type="checkbox" id="testPlan"><span>管理員：改買「付款測試」方案 NT$30（延長 1 個月、不改電腦數，用來做真卡測試）</span></label>
+          <div class="note warn hide" id="devWarn"></div>
+          <div class="note" id="extNote">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="in">
+          <h2><span class="no">3</span>付款方式</h2>
+          <div class="opts c2">
+            <label class="opt"><input type="radio" name="pm" value="credit" checked><b>信用卡</b><small>一次付清，付款後立即開通</small></label>
+            <label class="opt"><input type="radio" name="pm" value="atm"><b>ATM 轉帳</b><small>取得虛擬帳號，3 天內轉帳；入帳後自動開通</small></label>
+          </div>
+          <p class="mut" style="margin-top:8px">付款在綠界科技（ECPay）頁面完成，萃見不經手也不保存您的卡號。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="in">
+          <h2><span class="no">4</span>電子發票</h2>
+          <p class="mut" style="margin-bottom:8px">發票開立後寄到帳號 Email。</p>
+          <div class="opts c2" id="invOpts">
+            <label class="opt"><input type="radio" name="inv" value="company" checked><b>打統一編號</b><small>單位報帳用</small></label>
+            <label class="opt"><input type="radio" name="inv" value="member"><b>個人：會員載具</b><small>存在綠界，寄 Email 通知</small></label>
+            <label class="opt"><input type="radio" name="inv" value="mobile"><b>個人：手機條碼</b><small>存入您的手機載具</small></label>
+            <label class="opt"><input type="radio" name="inv" value="donate"><b>捐贈發票</b><small>輸入受贈單位捐贈碼</small></label>
+          </div>
+          <div id="invCompany">
+            <label class="fld"><span>統一編號（8 碼）</span><input type="text" id="ubn" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+            <label class="fld"><span>發票抬頭</span><input type="text" id="ubnTitle" maxlength="60" autocomplete="organization"></label>
+            <label class="fld"><span>地址</span><input type="text" id="ubnAddr" maxlength="100" autocomplete="street-address"></label>
+          </div>
+          <label class="fld hide" id="invMobile"><span>手機條碼（/ 開頭共 8 碼）</span><input type="text" id="carrier" maxlength="8" autocomplete="off" placeholder="/ABC1234"></label>
+          <label class="fld hide" id="invDonate"><span>捐贈碼（3–7 位數字）</span><input type="text" id="loveCode" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="in">
+          <h2><span class="no">5</span>確認並付款</h2>
+          <label class="chk"><input type="checkbox" id="agreeTerms"><span>我已閱讀並同意<a href="/terms.html" target="_blank" rel="noopener">服務條款</a>、<a href="/refund.html" target="_blank" rel="noopener">退款政策</a>與<a href="/privacy.html" target="_blank" rel="noopener">隱私權說明</a>。</span></label>
+          <label class="chk"><input type="checkbox" id="agreeNoWithdraw"><span>我同意付款後立即開通授權，並瞭解本服務為非以有形媒介提供之數位服務，<b>開通後不適用七日解除權</b>（消費者保護法第 19 條、通訊交易解除權合理例外情事適用準則第 2 條第 5 款）。</span></label>
+          <div class="sum"><span id="sumName">—</span><span class="amt" id="sumAmt">—</span></div>
+          <p class="mut">一次付清、不會自動續扣；價格含營業稅。</p>
+          <button class="btn wide" type="submit" id="btnPay" style="margin-top:12px">前往綠界付款</button>
+          <div class="msg" id="buyMsg" role="alert"></div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="note hide" id="loadErr"></div>
+  <div class="foot">萃見有限公司（統一編號 61931614）· 客服 (04)2321-9123 · <a href="mailto:service@hone.com.tw">service@hone.com.tw</a><br>
+    <a href="/">回首頁</a> · <a href="/plan.html">方案定價</a> · <a href="/terms.html">服務條款</a> · <a href="/refund.html">退款政策</a> · <a href="/privacy.html">隱私權說明</a></div>
+</div>
+
+<script src="pay.js?v=20261130a"></script>
+<script>
+(function () {
+  'use strict';
+  var Z = window.ZhPay; if (!Z) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var PLANS = {}, TERMS = null, ME = null;
+  var qs = new URLSearchParams(location.search);
+  var want = qs.get('plan');            // 方案頁帶來的 ?plan=a1_y
+  if (want && /^(std|a1|a2)_(m|y)$/.test(want)) {
+    var p = want.split('_');
+    document.querySelector('input[name=dev][value=' + p[0] + ']').checked = true;
+    document.querySelector('input[name=cyc][value=' + p[1] + ']').checked = true;
+  }
+  function val(name) { var e = document.querySelector('input[name=' + name + ']:checked'); return e ? e.value : ''; }
+  function planId() { return $('testPlan').checked ? 'test' : val('dev') + '_' + val('cyc'); }
+
+  function addMonths(iso, n) {
+    var base = Math.max(Date.parse(iso || 0) || 0, Date.now());
+    var d = new Date(base); d.setMonth(d.getMonth() + n); return d.toISOString();
+  }
+
+  function refresh() {
+    var dev = val('dev');
+    var m = PLANS[dev + '_m'], y = PLANS[dev + '_y'];
+    $('prM').textContent = m ? Z.money(m.amount) : '—';
+    $('prY').textContent = y ? Z.money(y.amount) : '—';
+    var id = planId();
+    var p = id === 'test' ? { name: '照會大師 付款測試', amount: 30, months: 1, devices: null } : PLANS[id];
+    $('sumName').textContent = p ? p.name : '—';
+    $('sumAmt').textContent = p ? Z.money(p.amount) : '—';
+    if (p && ME && ME.profile) {
+      $('extNote').textContent = '付款成功後，到期日將延長至 ' + Z.fmtDate(addMonths(ME.profile.expiresAt, p.months)) + '（從目前到期日起算，已過期則從付款當天起算）' +
+        (p.devices ? '，可用電腦數設為 ' + p.devices + ' 台。' : '。');
+      var cur = ME.profile.deviceLimit || 1;
+      var w = $('devWarn');
+      var far = Date.parse(ME.profile.expiresAt || 0) > Date.now() + 7 * 86400000;
+      if (p.devices && p.devices !== cur && far) { w.textContent = '這個帳號還有 7 天以上才到期，線上只能續購目前的 ' + cur + ' 台方案；要增減電腦數請聯絡顧問 (04)2321-9123。'; w.classList.remove('hide'); }
+      else if (p.devices && p.devices < cur) { w.textContent = '注意：這個帳號目前可用 ' + cur + ' 台電腦，購買此方案後會改為 ' + p.devices + ' 台。'; w.classList.remove('hide'); }
+      else w.classList.add('hide');
+    }
+    var inv = val('inv');
+    $('invCompany').classList.toggle('hide', inv !== 'company');
+    $('invMobile').classList.toggle('hide', inv !== 'mobile');
+    $('invDonate').classList.toggle('hide', inv !== 'donate');
+  }
+  document.querySelectorAll('input[name=dev],input[name=cyc],input[name=inv]').forEach(function (e) { e.addEventListener('change', refresh); });
+  $('testPlan').addEventListener('change', refresh);
+
+  async function loadMe() {
+    try { ME = await Z.call('GET', '/v1/me'); } catch (e) {
+      if (e.status === 401) { showLogin(); return; }
+      throw e;
+    }
+    $('aEmail').textContent = ME.email || '—';
+    $('aUnit').textContent = (ME.profile && ME.profile.unitName) || '—';
+    $('aExp').textContent = ME.profile ? Z.fmtDate(ME.profile.expiresAt) : '—';
+    $('aDev').textContent = ME.profile ? (ME.profile.deviceLimit || 1) + ' 台' : '—';
+    var disabled = !ME.profile || ME.profile.status !== 'active';
+    $('aDisabled').classList.toggle('hide', !disabled);
+    $('buyForm').classList.toggle('hide', disabled);
+    $('testWrap').classList.toggle('hide', !ME.canTest);
+    $('secLogin').classList.add('hide');
+    $('secBuy').classList.remove('hide');
+    refresh();
+  }
+  function showLogin() { $('secBuy').classList.add('hide'); $('secLogin').classList.remove('hide'); }
+
+  $('btnLogout').addEventListener('click', async function () { await Z.logout(); ME = null; showLogin(); });
+  Z.bindLogin(loadMe);
+
+  function invoiceChoice() {
+    var t = val('inv');
+    if (t === 'company') return { type: 'company', ubn: $('ubn').value.trim(), title: $('ubnTitle').value.trim(), addr: $('ubnAddr').value.trim() };
+    if (t === 'mobile') return { type: 'mobile', carrier: $('carrier').value.trim().toUpperCase() };
+    if (t === 'donate') return { type: 'donate', loveCode: $('loveCode').value.trim() };
+    return { type: 'member' };
+  }
+
+  $('buyForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var msg = $('buyMsg'); msg.textContent = '';
+    if (!$('agreeTerms').checked || !$('agreeNoWithdraw').checked) { msg.textContent = '請先勾選兩個同意項目。'; return; }
+    var inv = invoiceChoice();
+    if (inv.type === 'company' && (!/^\d{8}$/.test(inv.ubn) || !inv.title || !inv.addr)) { msg.textContent = '請填寫 8 碼統一編號、發票抬頭與地址。'; return; }
+    var btn = $('btnPay'); btn.disabled = true; btn.textContent = '建立訂單中…';
+    try {
+      var r = await Z.call('POST', '/v1/checkout', {
+        plan: planId(), payMethod: val('pm'), invoice: inv, termsVersion: TERMS,
+        agreeTerms: true, agreeNoWithdraw: true,
+      });
+      // 綠界付款頁：表單欄位由伺服器產生並簽章（改任何值綠界都會拒收）
+      var f = document.createElement('form');
+      f.method = 'post'; f.action = r.action;
+      Object.keys(r.fields).forEach(function (k) {
+        var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = r.fields[k]; f.appendChild(i);
+      });
+      document.body.appendChild(f);
+      btn.textContent = '前往綠界付款頁…';
+      f.submit();
+    } catch (e) {
+      msg.textContent = e.message;
+      if (e.status === 401) showLogin();
+      btn.disabled = false; btn.textContent = '前往綠界付款';
+    }
+  });
+
+  (async function init() {
+    try {
+      var d = await Z.call('GET', '/v1/plans');
+      TERMS = d.termsVersion;
+      d.plans.forEach(function (p) { PLANS[p.id] = p; });
+      refresh();
+      if (Z.token()) await loadMe();
+    } catch (e) {
+      var le = $('loadErr'); le.textContent = '線上付款暫時無法使用（' + e.message + '）。請稍後再試，或聯絡顧問 (04)2321-9123。';
+      le.classList.remove('hide'); le.classList.add('warn');
+    }
+  })();
+})();
+</script>
+</body>
+</html>
