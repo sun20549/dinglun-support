@@ -48,7 +48,8 @@
     </div>
   </div>
 
-  <div class="note hide" id="loadErr"></div>
+  <div class="note hide" id="loadErr" role="status"></div>
+  <p class="hide" id="retryWrap" style="margin:12px 0"><button class="btn ghost" type="button" id="btnRetry">重新查詢</button></p>
   <div class="foot">有任何問題請聯絡客服 (04)2321-9123 · <a href="mailto:service@hone.com.tw">service@hone.com.tw</a>（請附訂單編號）<br>
     <a href="/terms.html">服務條款</a> · <a href="/refund.html">退款政策</a> · <a href="/privacy.html">隱私權說明</a></div>
 </div>
@@ -60,7 +61,7 @@
   var Z = window.ZhPay; if (!Z) return;
   var $ = function (id) { return document.getElementById(id); };
   var id = new URLSearchParams(location.search).get('order') || '';
-  var tries = 0, timer = null;
+  var tries = 0, timer = null, run = 0;
   if (!/^ZH\d{12}[A-Z0-9]{6}$/.test(id)) {
     $('loadErr').textContent = '網址缺少訂單編號。若已付款，請到結帳頁登入查看帳號到期日，或聯絡客服。';
     $('loadErr').classList.remove('hide');
@@ -69,7 +70,7 @@
   $('orderNo').textContent = '訂單編號：' + id;
 
   function box(cls, html) { var d = document.createElement('div'); d.className = 'note ' + cls; d.textContent = html; return d; }
-  var INV = { none: '開立中', pending: '開立中', issued: '已開立', failed: '開立延遲（我們會補開並寄到您的 Email）', not_issued: '未開立', void: '已作廢', needs_allowance: '已折讓' };
+  var INV = { none: '開立中', pending: '開立中', issued: '已開立', failed: '開立延遲（我們會補開並寄到您的 Email）', not_issued: '未開立', void: '已作廢', needs_allowance: '退款處理中（待作廢或折讓）', allowance: '已折讓' };
 
   function render(d) {
     var o = d.order, body = $('stBody');
@@ -78,7 +79,7 @@
     $('rAmt').textContent = Z.money(o.amount);
     $('rExp').textContent = d.profile ? Z.fmtDate(d.profile.expiresAt) : '—';
     $('rDev').textContent = d.profile ? (d.profile.deviceLimit || 1) + ' 台' : '—';
-    $('rInv').textContent = (INV[o.invoice.status] || '—') + (o.invoice.no ? '　' + o.invoice.no : '');
+    $('rInv').textContent = (o.invoice.status === 'none' && !/^(paid|refunded)$/.test(o.status) ? '付款後開立' : INV[o.invoice.status] || '—') + (o.invoice.no ? '　' + o.invoice.no : '');
     if (o.status === 'paid') {
       $('stTitle').textContent = '付款成功，授權已延長';
       body.appendChild(box('okbox', '授權已延長至 ' + Z.fmtDate(o.expiresAfter || (d.profile && d.profile.expiresAt)) + '。重新開啟照會大師即可使用，不用重新安裝。'));
@@ -100,18 +101,31 @@
     return false;
   }
 
+  function showErr(t) {
+    $('loadErr').textContent = t || '';
+    $('loadErr').classList.toggle('hide', !t); $('retryWrap').classList.toggle('hide', !t);
+  }
+
   async function poll() {
-    tries++;
+    clearTimeout(timer); tries++;
+    var me = ++run;   // 只有最後一次查詢能更新畫面、排下一次；較早送出的回應丟掉，避免兩組輪詢
     try {
       var d = await Z.call('GET', '/v1/order/' + id);
+      if (me !== run) return;
+      showErr('');
       $('secLogin').classList.add('hide'); $('secResult').classList.remove('hide');
       var done = render(d);
       if (!done && tries <= 40) timer = setTimeout(poll, tries < 10 ? 3000 : 6000);
     } catch (e) {
-      if (e.status === 401) { $('secResult').classList.add('hide'); $('secLogin').classList.remove('hide'); return; }
-      $('loadErr').textContent = e.message; $('loadErr').classList.remove('hide');
+      if (me !== run) return;
+      if (e.status === 401) { showErr(''); $('secResult').classList.add('hide'); $('secLogin').classList.remove('hide'); return; }
+      if (e.status === 404) { showErr(e.message); return; }
+      // 網路瞬斷或伺服器暫時錯誤：放慢重試，不要讓客人以為沒付成功
+      if (tries <= 40) { showErr('連線不穩，正在重試，請勿重複付款。'); timer = setTimeout(poll, 10000); }
+      else showErr('目前無法取得付款結果。若您已完成付款，請勿重複付款，稍後按「重新查詢」。');
     }
   }
+  $('btnRetry').addEventListener('click', function () { tries = 0; poll(); });
   Z.bindLogin(function () { tries = 0; return poll(); });
   if (Z.token()) poll(); else $('secLogin').classList.remove('hide');
 })();

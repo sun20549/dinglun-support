@@ -88,12 +88,12 @@
           <h2><span class="no">4</span>電子發票</h2>
           <p class="mut" style="margin-bottom:8px">發票開立後寄到帳號 Email。</p>
           <div class="opts c2" id="invOpts">
-            <label class="opt"><input type="radio" name="inv" value="company" checked><b>打統一編號</b><small>單位報帳用</small></label>
-            <label class="opt"><input type="radio" name="inv" value="member"><b>個人：會員載具</b><small>存在綠界，寄 Email 通知</small></label>
+            <label class="opt"><input type="radio" name="inv" value="member" checked><b>個人：會員載具</b><small>存在綠界，寄 Email 通知</small></label>
+            <label class="opt"><input type="radio" name="inv" value="company"><b>打統一編號</b><small>單位報帳用</small></label>
             <label class="opt"><input type="radio" name="inv" value="mobile"><b>個人：手機條碼</b><small>存入您的手機載具</small></label>
             <label class="opt"><input type="radio" name="inv" value="donate"><b>捐贈發票</b><small>輸入受贈單位捐贈碼</small></label>
           </div>
-          <div id="invCompany">
+          <div id="invCompany" class="hide">
             <label class="fld"><span>統一編號（8 碼）</span><input type="text" id="ubn" inputmode="numeric" maxlength="8" autocomplete="off"></label>
             <label class="fld"><span>發票抬頭</span><input type="text" id="ubnTitle" maxlength="60" autocomplete="organization"></label>
             <label class="fld"><span>地址</span><input type="text" id="ubnAddr" maxlength="100" autocomplete="street-address"></label>
@@ -141,7 +141,11 @@
 
   function addMonths(iso, n) {
     var base = Math.max(Date.parse(iso || 0) || 0, Date.now());
-    var d = new Date(base); d.setMonth(d.getMonth() + n); return d.toISOString();
+    // 與資料庫 pay_mark_paid 相同：用台灣時間加月數，月底截到當月最後一天
+    var TW = 8 * 3600000, d = new Date(base + TW), day = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n);
+    d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+    return new Date(d.getTime() - TW).toISOString();
   }
 
   function refresh() {
@@ -193,6 +197,14 @@
   $('btnLogout').addEventListener('click', async function () { await Z.logout(); ME = null; showLogin(); });
   Z.bindLogin(loadMe);
 
+  // 統一編號檢查碼（財政部規則，與伺服器 invoice.js validUbn 相同）
+  function validUbn(u) {
+    if (!/^\d{8}$/.test(u)) return false;
+    var w = [1, 2, 1, 2, 1, 2, 4, 1], sum = 0;
+    for (var i = 0; i < 8; i++) { var p = Number(u[i]) * w[i]; sum += Math.floor(p / 10) + (p % 10); }
+    return sum % 5 === 0 || (u[6] === '7' && (sum + 1) % 5 === 0);
+  }
+
   function invoiceChoice() {
     var t = val('inv');
     if (t === 'company') return { type: 'company', ubn: $('ubn').value.trim(), title: $('ubnTitle').value.trim(), addr: $('ubnAddr').value.trim() };
@@ -201,12 +213,28 @@
     return { type: 'member' };
   }
 
+  var payForm = null;   // 送去綠界的隱藏表單
+  function resetPay() {
+    if (payForm) { payForm.remove(); payForm = null; }
+    $('btnPay').disabled = false; $('btnPay').textContent = '前往綠界付款';
+  }
+  // 從綠界按上一頁、瀏覽器原樣還原頁面（bfcache）時，按鈕要能再按
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    resetPay();
+    if (Z.token()) loadMe().catch(function () { /* 保留原畫面 */ });
+  });
+
   $('buyForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var msg = $('buyMsg'); msg.textContent = '';
     if (!$('agreeTerms').checked || !$('agreeNoWithdraw').checked) { msg.textContent = '請先勾選兩個同意項目。'; return; }
     var inv = invoiceChoice();
-    if (inv.type === 'company' && (!/^\d{8}$/.test(inv.ubn) || !inv.title || !inv.addr)) { msg.textContent = '請填寫 8 碼統一編號、發票抬頭與地址。'; return; }
+    if (inv.type === 'company') {
+      if (!validUbn(inv.ubn)) { msg.textContent = '統一編號不正確：請填 8 碼數字並再核對一次（檢查碼不符）。'; $('ubn').focus(); return; }
+      if (!inv.title) { msg.textContent = '請填寫發票抬頭（公司全名）。'; $('ubnTitle').focus(); return; }
+      if (!inv.addr) { msg.textContent = '請填寫地址。'; $('ubnAddr').focus(); return; }
+    }
     var btn = $('btnPay'); btn.disabled = true; btn.textContent = '建立訂單中…';
     try {
       var r = await Z.call('POST', '/v1/checkout', {
@@ -219,13 +247,13 @@
       Object.keys(r.fields).forEach(function (k) {
         var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = r.fields[k]; f.appendChild(i);
       });
-      document.body.appendChild(f);
+      document.body.appendChild(f); payForm = f;
       btn.textContent = '前往綠界付款頁…';
       f.submit();
     } catch (e) {
       msg.textContent = e.message;
       if (e.status === 401) showLogin();
-      btn.disabled = false; btn.textContent = '前往綠界付款';
+      resetPay();
     }
   });
 
