@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   // 從 support.rex1688.com 進來的導到品牌網址（綠界付款後會導回品牌網址，登入狀態要在同一個網域）
-  if (location.hostname === 'support.rex1688.com') {
+  if (location.hostname === 'support.rex1688.com' || location.hostname === 'support.hone.com.tw') {
     location.replace('https://zhaohui.hone.com.tw' + location.pathname + location.search);
     return;
   }
