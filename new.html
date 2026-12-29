@@ -51,6 +51,18 @@
   ol,ul{padding-left:1.4em;margin:8px 0} li{margin:4px 0}
   .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:10px;background:var(--gold);color:#0a2334;font-weight:800;text-decoration:none}
   .sm{color:var(--mut);font-size:14px}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+  .shots figure{min-width:0;display:flex;flex-direction:column}
+  .shots figcaption{order:-1;font-weight:700;margin-bottom:8px}
+  .n{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--gold);color:#0a2334;font-size:14px;line-height:1}
+  .win{flex:1;display:flex;flex-direction:column;min-height:236px;padding:18px;border-radius:8px;background:#0b559f;color:#fff;font-size:14px;line-height:1.6}
+  .win b{font-size:18px;font-weight:600;line-height:1.4;margin-bottom:8px}
+  .win .lnk{align-self:flex-start;margin-top:8px;text-decoration:underline}
+  .win .row{display:flex;justify-content:flex-end;gap:10px;margin-top:auto;padding-top:16px}
+  .win .bt{padding:4px 14px;border:1px solid rgba(255,255,255,.75)}
+  .win .hit{outline:3px solid var(--gold);outline-offset:4px;border-radius:2px;font-weight:700}
+  .file{overflow-wrap:anywhere}
+  @media (max-width:620px){.shots{grid-template-columns:1fr} .win{min-height:200px}}
 </style>
 </head>
 <body>
@@ -62,16 +74,42 @@
       <h1>新版下載</h1>
       <div class="upd">照會大師 2.0</div>
       <div class="key">2.0 是試用版。它和現行版分開安裝，兩個可以同時留著；遇到問題，開現行版就能繼續工作。</div>
-      <p><a class="btn" href="https://github.com/sun20549/dinglun-support/releases/download/v2.0.0-beta1/install2.exe">下載 2.0 試用版</a></p>
-      <p class="sm">適用 64 位元的 Windows 10／11，約 54 MB。</p>
+      <p><a class="btn" href="https://support.hone.com.tw/download/2.0">下載 2.0 試用版</a></p>
+      <p class="sm">適用 64 位元的 Windows 10／11，約 56 MB。</p>
+      <div class="key" id="v201-note">已安裝 2.0.0 的電腦，請再安裝一次 2.0.1。之後到「關於」頁按「雲端更新」就能換新版，設定和檔案都會留著。</div>
 
       <h2>安裝步驟</h2>
-      <ol><li>按上面的按鈕，下載 install2.exe。</li><li>開啟下載的檔案，按「安裝」。</li><li>從桌面開啟「萃見照會大師 2.0」，用原本的帳號密碼登入。</li></ol>
-      <p class="sm">Windows 出現藍色警告時，按「其他資訊」，再按「仍要執行」。換到沒登入過的電腦，如果顯示裝置數量已滿，請聯絡李顧問。</p>
+      <ol><li>按上面的按鈕，下載「<strong class="file">萃見照會大師 2.0 安裝程式.exe</strong>」。</li><li>開啟下載的檔案，按「開始安裝」。</li><li>從桌面開啟「萃見照會大師 2.0」，用原本的帳號密碼登入。</li></ol>
+      <p class="sm">檔名如果是 install2.exe，也是同一個安裝檔。換到沒登入過的電腦，如果顯示裝置數量已滿，請聯絡李顧問。</p>
+
+      <h2>看到藍色的 Windows 提醒怎麼辦</h2>
+      <p>2.0 是新程式，還沒有數位簽章，下載的人也還不多，Windows 認不出它，所以會先擋下來問你。</p>
+      <p>請先確認網址列是 <strong>support.hone.com.tw</strong>，檔案也是從這一頁下載的，再照下面兩步繼續。</p>
+      <div class="shots">
+        <figure>
+          <figcaption><span class="n">1</span>點「其他資訊」</figcaption>
+          <div class="win" role="img" aria-label="示意圖：藍色的 Windows 提醒視窗，標出文字連結「其他資訊」">
+            <b>Windows 已保護您的電腦</b>
+            <span>有一個無法辨識的應用程式，已先停止啟動。</span>
+            <span class="lnk hit">其他資訊</span>
+            <span class="row"><span class="bt">不要執行</span></span>
+          </div>
+        </figure>
+        <figure>
+          <figcaption><span class="n">2</span>點「仍要執行」</figcaption>
+          <div class="win" role="img" aria-label="示意圖：展開後的 Windows 提醒視窗，標出按鈕「仍要執行」">
+            <b>Windows 已保護您的電腦</b>
+            <span class="file">應用程式：萃見照會大師 2.0 安裝程式.exe</span>
+            <span>發行者：不明的發行者</span>
+            <span class="row"><span class="bt hit">仍要執行</span><span class="bt">不要執行</span></span>
+          </div>
+        </figure>
+      </div>
+      <p class="sm">上面是示意圖，實際文字可能略有不同。檔案如果是別人傳來的，或網址不一樣，請不要執行，回到這一頁重新下載；不確定就先來電。</p>
 
       <h2>2.0 有什麼不同</h2>
       <ul><li>重新設計的介面，拉動視窗和切換頁面更順。</li><li>結果改成表格，可以搜尋，也能只看失敗的檔案。</li><li>支援淺色、深色與大字。</li></ul>
-      <p>帳號、密碼和到期日都不變。密碼規則會在登入時自動更新；2.0 的介面有新版時，請回到這一頁重新下載。</p>
+      <p>帳號、密碼和到期日都不變。密碼規則會在登入時自動更新。</p>
 
       <h2>現行版</h2>
       <p><a href="https://github.com/sun20549/dinglun-support/releases/latest/download/install.exe">下載現行版安裝檔</a>（約 41 MB）。已經安裝過的電腦不用重裝，登入後會自動更新。</p>
